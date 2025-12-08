@@ -163,12 +163,12 @@ namespace Crockhead.Table
 					var property = columns[0].Trim().ToLower();
 					if (string.IsNullOrWhiteSpace(property))
 					{
-						m_Logger.Log($"[TableGenerator][{rawTable.Name}] {y}행의 맨 앞 첫번째 열에 프로퍼티 식별자가 없습니다.");
+						m_Logger?.Log($"[TableGenerator][{rawTable.Name}] {y}행의 맨 앞 첫번째 열에 프로퍼티 식별자가 없습니다.");
 						continue;
 					}
 					else if (!DataTableWritter.Properties.Contains(property))
 					{
-						m_Logger.Log($"[TableGenerator][{rawTable.Name}] {y}행의 맨 앞 첫번째 열에 프로퍼티 식별자가 아닌 값이 있습니다.");
+						m_Logger?.Log($"[TableGenerator][{rawTable.Name}] {y}행의 맨 앞 첫번째 열에 프로퍼티 식별자가 아닌 값이 있습니다.");
 						continue;
 					}
 
@@ -241,7 +241,7 @@ namespace Crockhead.Table
 								var column = columns[x];
 								if (string.IsNullOrWhiteSpace(column))
 								{
-									m_Logger.Log($"[TableGenerator][{dataTable.Name}] {x}열에 타입이 비어있으므로 해당 타입은 기본값인 문자열로 간주합니다.");
+									m_Logger?.Log($"[TableGenerator][{dataTable.Name}] {x}열에 타입이 비어있으므로 해당 타입은 기본값인 문자열로 간주합니다.");
 									column = "string";
 								}
 
@@ -333,22 +333,22 @@ namespace Crockhead.Table
 			}
 
 			if (dataTable.Fields.Count == 0)
-				m_Logger.Log($"[TableGenerator][{dataTable.Name}] 필드 목록이 비어있습니다.");
+				m_Logger?.Log($"[TableGenerator][{dataTable.Name}] 필드 목록이 비어있습니다.");
 
 			if (!dataTable.Fields.Contains("Id"))
-				m_Logger.Log($"[TableGenerator][{dataTable.Name}] Id 필드가 없습니다.");
+				m_Logger?.Log($"[TableGenerator][{dataTable.Name}] Id 필드가 없습니다.");
 
 			if (dataTable.Types.Count == 0)
-				m_Logger.Log($"[TableGenerator][{dataTable.Name}] 타입 목록이 비어있습니다.");
+				m_Logger?.Log($"[TableGenerator][{dataTable.Name}] 타입 목록이 비어있습니다.");
 
 			//if (dataTable.Comments.Count == 0)
-			//	m_Logger.Log($"[TableGenerator][{dataTable.Name}] 코멘트 목록이 비어있습니다.");
+			//	m_Logger?.Log($"[TableGenerator][{dataTable.Name}] 코멘트 목록이 비어있습니다.");
 
 			//if (dataTable.Options.Count == 0)
-			//	m_Logger.Log($"[TableGenerator][{dataTable.Name}] 옵션 목록이 비어있습니다.");
+			//	m_Logger?.Log($"[TableGenerator][{dataTable.Name}] 옵션 목록이 비어있습니다.");
 
 			if (dataTable.Records.Count == 0)
-				m_Logger.Log($"[TableGenerator][{dataTable.Name}] 레코드 목록이 비어있습니다.");
+				m_Logger?.Log($"[TableGenerator][{dataTable.Name}] 레코드 목록이 비어있습니다.");
 
 			return dataTable;
 		}
@@ -574,7 +574,7 @@ namespace Crockhead.Table
 
 			// 클래스 종료.
 			m_TextWriter.DecreaseIndentLevel();
-			m_TextWriter.Write($"}}");
+			m_TextWriter.WriteLine($"}}");
 
 			if (hasNamespace)
 			{
@@ -622,13 +622,16 @@ namespace Crockhead.Table
 						// 아무것도 하지 않음.
 						continue;
 					}
+
+					m_TextWriter.BeginWrite();
+
 					//// 문자열.
-					//else if (DataTableWritter.StringMappingTypes.Contains(type))
+					//if (DataTableWritter.StringMappingTypes.Contains(type))
 					//{
 					//	m_TextWriter.Append($"\t\t\"{field}\": \"{value}\"");
 					//}
 					// 논리.
-					else if (type == "bool")
+					if (type == "bool")
 					{
 						value = value.ToLower();
 						m_TextWriter.Write($"\"{field}\": {value}");
@@ -647,23 +650,33 @@ namespace Crockhead.Table
 
 					// 마지막으로 유효한 필드가 아니면 쉼표 추가.
 					var lastValidField = fieldIndex == lastIndex;
-					if (!lastValidField)
+					if (lastValidField)
+					{
+						m_TextWriter.EndWrite();
+					}
+					else
 					{
 						m_TextWriter.Write(",");
-					}
-					m_TextWriter.WriteLine();
+						m_TextWriter.EndWrite();
+					}					
 				}
 
 				// 마지막 레코드가 아니면 쉼표 추가.
 				// ID를 넣다보니 모든 레코드는 이미 하나의 필드라도 가지고 있어서 유효함.
 				m_TextWriter.DecreaseIndentLevel();
+
+				m_TextWriter.BeginWrite();
 				m_TextWriter.Write("}");
 				var lastRecord = recordIndex + 1 == recordCount;
-				if (!lastRecord)
+				if (lastRecord)
+				{
+					m_TextWriter.EndWrite();
+				}
+				else
 				{
 					m_TextWriter.Write(",");
+					m_TextWriter.EndWrite();
 				}
-				m_TextWriter.WriteLine();
 			}
 
 			m_TextWriter.DecreaseIndentLevel();

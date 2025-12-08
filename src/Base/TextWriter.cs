@@ -53,7 +53,7 @@ namespace Crockhead.Table
 		/// </summary>
 		public void DecreaseIndentLevel()
 		{
-			++m_IndentLevel;
+			--m_IndentLevel;
 		}
 
 		/// <summary>
