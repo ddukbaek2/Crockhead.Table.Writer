@@ -15,7 +15,7 @@ namespace Crockhead.Table
 	/// 테이블 생성기.
 	/// <para>ExcelDataReader 기반.</para>
 	/// </summary>
-	public class DataTableWritter : Disposable
+	public sealed class DataTableWritter : Disposable
 	{
 		/// <summary>
 		/// 프로퍼티 목록.
@@ -493,8 +493,6 @@ namespace Crockhead.Table
 				m_TextWriter.WriteLine();
 			}
 			
-			m_TextWriter.IncreaseIndentLevel();
-
 			// 필드 갯수.
 			m_TextWriter.WriteLine($"/// <summary>");
 			m_TextWriter.WriteLine($"/// 필드 갯수.");

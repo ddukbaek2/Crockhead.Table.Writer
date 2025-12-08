@@ -3,7 +3,7 @@ namespace Crockhead.Table
 	/// <summary>
 	/// 원시 테이블. (2차원 배열)
 	/// </summary>
-	public class RawTable
+	public sealed class RawTable
 	{
 		/// <summary>
 		/// 파일 경로.

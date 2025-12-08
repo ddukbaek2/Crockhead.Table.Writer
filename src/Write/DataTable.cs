@@ -6,7 +6,7 @@ namespace Crockhead.Table
 	/// <summary>
 	/// 데이터 테이블.
 	/// </summary>
-	public class DataTable
+	public sealed class DataTable
 	{
 		/// <summary>
 		/// 그룹.
